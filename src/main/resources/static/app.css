@@ -18,3 +18,33 @@
 dialog:has(.contract-paper){max-width:900px}.contract-paper{background:var(--white);border:1px solid var(--line);padding:28px}.contract-meta{display:flex;justify-content:space-between;gap:12px;font-size:11px;color:var(--muted);padding-bottom:16px;border-bottom:1px solid var(--line)}.contract-paper>h2{text-align:center;margin:24px 0 12px;font-family:"SimSun",serif;font-size:25px;letter-spacing:3px}.contract-status{text-align:center;font-size:12px;color:var(--muted);margin-bottom:24px}.contract-terms{white-space:pre-wrap;overflow-wrap:anywhere;font-family:"SimSun","Microsoft YaHei",serif;font-size:14px;line-height:2}.signature-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px;border-top:1px solid var(--line);margin-top:24px;padding-top:20px}.signature-grid section{min-width:0;break-inside:avoid}.signature-grid strong{display:block;font-family:"KaiTi",serif;font-size:24px;color:var(--green);margin:12px 0}.signature-grid p{font-size:12px;color:var(--muted)}.signature-grid small,.contract-hash{overflow-wrap:anywhere;font-size:10px;color:var(--muted)}.contract-hash{margin:24px 0 8px}.contract-tools{margin:16px 0}.sign-consent{display:flex;gap:10px;align-items:flex-start;font-size:13px}.sign-consent input{margin-top:5px;flex-shrink:0}
 @media(max-width:700px){.rental-guide{flex-direction:column;align-items:stretch;gap:18px;padding:18px}.contract-paper{padding:16px}.signature-grid{grid-template-columns:1fr}.contract-meta{flex-wrap:wrap}}
 @media print{body:has(dialog[open]) #app,body:has(dialog[open]) #toast{display:none!important}body:has(dialog[open]) dialog[open]{display:block!important;position:static!important;margin:0!important;overflow:visible!important;width:100%!important;max-width:none!important;max-height:none!important}dialog::backdrop{display:none}.contract-tools,#contract-sign-form,.modal-head{display:none!important}.modal-body{padding:0}.contract-paper{border:0;padding:0}.signature-grid{grid-template-columns:1fr 1fr}.contract-terms{font-size:11pt;line-height:1.65}.contract-paper h2{color:#000}.contract-paper{color:#000}}
+
+/* 房源目录以城市切换和可比较的租赁信息为主。 */
+.catalog-intro{display:grid;grid-template-columns:minmax(0,11fr) minmax(0,9fr);align-items:stretch;gap:0;min-height:0;margin-bottom:18px;background:#103e42;border-radius:14px;overflow:hidden;color:#fff}
+.catalog-intro-copy{padding:clamp(24px,4vw,52px)}
+.catalog-intro .location-label{display:flex;align-items:center;gap:7px;color:#c0e8e2;margin:0 0 13px;font-weight:600}
+.catalog-intro h1{font-size:clamp(32px,4.1vw,58px);line-height:1.13;letter-spacing:.015em;color:#fff}
+.catalog-intro h1+p{margin:16px 0 22px;color:#d5e9e6;line-height:1.65;font-size:14px}
+.catalog-intro .intro-photo{position:relative;display:block;width:100%;height:100%;margin:0;border-radius:0}
+.catalog-intro .intro-photo img{height:100%;object-fit:cover;object-position:49% 53%}
+.catalog-intro figcaption{position:absolute;right:12px;bottom:12px;background:#183431;color:#fff;font-size:11px;padding:5px 8px;border-radius:4px}
+.city-tabs{display:flex;flex-wrap:wrap;gap:8px}
+.city-tabs button{min-height:40px;padding:5px 14px;border:1px solid #689695;border-radius:6px;background:transparent;color:#fff;font-size:13px}
+.city-tabs button[aria-pressed=true]{background:#e2f5ef;border-color:#e2f5ef;color:#103e42;font-weight:700}
+.city-tabs button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.catalog-filters{margin-bottom:27px}
+.catalog-filters .filter-row{justify-content:flex-start}
+.catalog-filters .filter-row select{min-width:0}
+.advanced-filters{margin-top:12px}
+.advanced-filters summary{width:fit-content;cursor:pointer;color:#125b62;font-size:13px;padding:4px 0}
+.advanced-filters .filter-row{margin:9px 0 0}
+.catalog-filters .range-fields{min-width:0}
+.catalog-intro~.grid{margin-bottom:26px}
+.catalog-intro~.grid .card-image img{object-fit:cover}
+.catalog-intro~.grid .card-region{color:#345a5d;font-size:12px}
+.catalog-intro~.grid .card-title{font-size:16px}
+.catalog-intro~.grid .card-location{font-size:12px}
+.catalog-intro~.grid .card-bottom{border-top:1px solid var(--line);padding-top:12px}
+.catalog-intro~.rental-guide{margin-top:30px}
+@media(max-width:850px){.catalog-intro{grid-template-columns:minmax(0,3fr) minmax(0,2fr)}.catalog-intro-copy{padding:23px}.catalog-intro h1+p{margin:11px 0 17px}}
+@media(max-width:580px){.catalog-intro{grid-template-columns:minmax(0,1fr);margin-bottom:14px}.catalog-intro-copy{padding:22px 18px}.catalog-intro h1{font-size:32px}.catalog-intro h1 br{display:none}.catalog-intro h1+p{font-size:13px}.catalog-intro .intro-photo{height:118px}.catalog-filters .filter-row .reset{margin-left:0}.advanced-filters .range-fields{flex-basis:100%}.advanced-filters .range-fields input[type=number]{width:0;min-width:0}.catalog-intro~.grid .card-location{font-size:12px}}

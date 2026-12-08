@@ -3,6 +3,7 @@
 /logs/
 /config/local.ps1
 /config/application-local.properties
+/config/shenzhen-accounts.local.txt
 *.log
 *.dump
 *.dumpstream

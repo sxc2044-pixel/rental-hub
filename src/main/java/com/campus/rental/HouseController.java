@@ -19,6 +19,7 @@ public class HouseController {
   @GetMapping("/houses")
   public Map<String, Object> houses(
       @RequestParam(defaultValue = "") String keyword,
+      @RequestParam(defaultValue = "") String city,
       @RequestParam(defaultValue = "") String region,
       @RequestParam(defaultValue = "") String layout,
       @RequestParam(required = false) BigDecimal minRent,
@@ -37,6 +38,10 @@ public class HouseController {
     require(minArea == null || maxArea == null || minArea.compareTo(maxArea) <= 0, "最小面积不能大于最大面积");
     StringBuilder where = new StringBuilder(" WHERE status='PUBLISHED'");
     var args = new ArrayList<Object>();
+    if (!city.isEmpty()) {
+      where.append(" AND city=?");
+      args.add(Rules.city(city));
+    }
     if (!keyword.isBlank()) {
       where.append(" AND (title LIKE ? OR address LIKE ?)");
       args.add("%" + keyword + "%");
@@ -72,7 +77,7 @@ public class HouseController {
     var rows =
         db.list(
             "SELECT"
-                + " id,title,region,address,rent,area,layout,facilities,image,created_at,floor_info,orientation,decoration,lease_term,payment_method,transport,available_from"
+                + " id,title,city,region,address,rent,area,layout,facilities,image,created_at,floor_info,orientation,decoration,lease_term,payment_method,transport,available_from"
                 + " FROM t_house"
                 + where
                 + " ORDER BY "
@@ -87,7 +92,7 @@ public class HouseController {
     var h =
         db.one(
             "SELECT"
-                + " id,title,region,address,rent,area,layout,facilities,description,image,owner_id,owner_name,owner_phone,status,created_at,floor_info,orientation,decoration,lease_term,payment_method,transport,available_from"
+                + " id,title,city,region,address,rent,area,layout,facilities,description,image,owner_id,owner_name,owner_phone,status,created_at,floor_info,orientation,decoration,lease_term,payment_method,transport,available_from"
                 + " FROM t_house WHERE id=? AND status='PUBLISHED'",
             id);
     String phone = h.get("owner_phone").toString();
@@ -115,6 +120,11 @@ public class HouseController {
   @GetMapping("/dictionaries")
   public List<Map<String, Object>> dictionaries() {
     return db.list("SELECT * FROM t_dictionary ORDER BY category,id");
+  }
+
+  @GetMapping("/houses/locations")
+  public List<Map<String, Object>> locations() {
+    return db.list("SELECT DISTINCT city,region FROM t_house WHERE status='PUBLISHED' ORDER BY city,region");
   }
 
   @GetMapping("/houses/{id}/availability")
@@ -150,7 +160,7 @@ public class HouseController {
   public List<Map<String, Object>> favorites(HttpSession s) {
     WebConfig.student(s);
     return db.list(
-        "SELECT h.id,h.title,h.region,h.rent,h.area,h.layout,h.image,h.status FROM t_favorite f"
+        "SELECT h.id,h.title,h.city,h.region,h.rent,h.area,h.layout,h.image,h.status FROM t_favorite f"
             + " JOIN t_house h ON f.house_id=h.id WHERE f.user_id=? ORDER BY f.created_at DESC",
         WebConfig.uid(s));
   }

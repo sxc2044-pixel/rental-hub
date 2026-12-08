@@ -11,6 +11,14 @@ import org.junit.jupiter.params.provider.*;
 import org.springframework.web.server.ResponseStatusException;
 
 class RulesTest {
+  @Test
+  void normalizesCityAndRejectsUnsupportedCity() {
+    assertEquals("广州", Rules.city("广州"));
+    assertEquals("深圳", Rules.city("　深圳 "));
+    assertThrows(ResponseStatusException.class, () -> Rules.city("上海"));
+    assertThrows(ResponseStatusException.class, () -> Rules.city(null));
+  }
+
   @ParameterizedTest
   @ValueSource(strings = {"abc123", "Student123!", "中文abc123"})
   void acceptsStrongPasswords(String p) {

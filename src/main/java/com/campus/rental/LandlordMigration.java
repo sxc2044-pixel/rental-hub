@@ -16,6 +16,7 @@ public class LandlordMigration implements CommandLineRunner {
 
   public void run(String... args) throws Exception {
     column("t_house", "owner_id", "BIGINT REFERENCES t_user(id)");
+    column("t_house", "city", "VARCHAR(12) NOT NULL DEFAULT '广州'");
     column("t_user", "avatar", "VARCHAR(100) NOT NULL DEFAULT ''");
     column("t_contract", "landlord_id", "BIGINT REFERENCES t_user(id)");
     column("t_contract", "tenant_signed", "BOOLEAN NOT NULL DEFAULT FALSE");

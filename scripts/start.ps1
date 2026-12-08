@@ -59,15 +59,17 @@ try {
     $env:PORT="$Port"
     if($Profile -eq 'local') {$Profile='mysql'}
     $env:SPRING_PROFILES_ACTIVE=$Profile
+    if($Profile -eq 'demo' -and !(Test-Path Env:SEED_CATALOG)) {$env:SEED_CATALOG='true'}
     if($Profile -ne 'demo' -and !(Test-Path -LiteralPath 'config/application-local.properties')) {
         Copy-Item -LiteralPath 'config/application-local.example.properties' -Destination 'config/application-local.properties'
         if($OpenBrowser) {Start-Process notepad.exe -ArgumentList 'config/application-local.properties'}
         throw '已创建数据库配置。请填写 config/application-local.properties 中的密码，然后重新启动。'
     }
-    $jar=if(Test-Path -LiteralPath 'dist/rental-hub-1.0.0.jar') {'dist/rental-hub-1.0.0.jar'} else {'target/rental-hub-1.0.0.jar'}
+    $jar=if(Test-Path -LiteralPath 'target/rental-hub-1.0.0.jar') {'target/rental-hub-1.0.0.jar'} else {'dist/rental-hub-1.0.0.jar'}
     if(!(Test-Path -LiteralPath $jar)) {
         & mvn -B -ntp package
         if($LASTEXITCODE -ne 0) {throw 'Maven 构建失败'}
+        $jar='target/rental-hub-1.0.0.jar'
     }
     Write-Host "校园安居将在 Windows 本机启动，运行模式：$Profile。"
     if($Profile -ne 'demo') {Write-Host '连接 Kali 数据库时可能需要约10至15秒，请等待启动完成。'}

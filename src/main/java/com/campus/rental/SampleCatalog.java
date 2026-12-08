@@ -15,16 +15,26 @@ import org.springframework.transaction.annotation.Transactional;
 public class SampleCatalog implements CommandLineRunner {
   private final Store db;
   private final boolean enabled;
+  private final boolean demo;
+  private final boolean shenzhen;
+  private final String landlordPassword;
 
-  public SampleCatalog(Store db, @Value("${rental.catalog-samples:false}") boolean enabled) {
+  public SampleCatalog(Store db, @Value("${rental.catalog-samples:false}") boolean enabled,
+      @Value("${rental.seed-demo:false}") boolean demo,
+      @Value("${rental.shenzhen-samples:false}") boolean shenzhen,
+      @Value("${SHENZHEN_LANDLORD_PASSWORD:}") String landlordPassword) {
     this.db = db;
     this.enabled = enabled;
+    this.demo = demo;
+    this.shenzhen = shenzhen;
+    this.landlordPassword = landlordPassword;
   }
 
   @Override
   @Transactional
   public void run(String... args) throws Exception {
     migrateColumns();
+    if (shenzhen || (enabled && demo)) seedShenzhen();
     if (!enabled) return;
     if (db.count("SELECT COUNT(*) FROM t_audit WHERE action='CATALOG_SAMPLE_INIT'") > 0) return;
     long admin = Store.id(db.one("SELECT id FROM t_user WHERE role='ADMIN' ORDER BY id LIMIT 1"));
@@ -114,6 +124,46 @@ public class SampleCatalog implements CommandLineRunner {
           house.get("image"));
     }
     db.audit(admin, "CATALOG_SAMPLE_INIT", "SYSTEM", 1, "新增24个示例学生及24套示例房源，补充配图与房源参数");
+  }
+
+  private record ShenzhenHouse(String owner, String district, String title, String layout,
+      int rent, int area, String station, int photo) {}
+
+  private void seedShenzhen() {
+    long admin = Store.id(db.one("SELECT id FROM t_user WHERE role='ADMIN' ORDER BY id LIMIT 1 FOR UPDATE"));
+    if (db.count("SELECT COUNT(*) FROM t_audit WHERE action='SHENZHEN_SAMPLE_INIT'") > 0) return;
+
+    String password = demo ? "Landlord123!" : Rules.password(Map.of("password", landlordPassword));
+    Rules.require(demo || password.length() >= 12, "深圳样例房东密码至少使用12个字符");
+    var samples = List.of(
+        new ShenzhenHouse("许若晴", "南山区", "学府路采光一居", "一室一厅", 3250, 42, "桃园站", 3),
+        new ShenzhenHouse("贺嘉宁", "福田区", "梅林明亮两居", "两室一厅", 4800, 62, "上梅林站", 6),
+        new ShenzhenHouse("林成宇", "宝安区", "西乡独卫单间", "单间", 1880, 24, "西乡站", 2),
+        new ShenzhenHouse("周知夏", "龙华区", "红山书房一居", "一室一厅", 2580, 38, "红山站", 7),
+        new ShenzhenHouse("沈亦川", "龙岗区", "大运通透三居", "三室两厅", 3980, 86, "大运站", 4),
+        new ShenzhenHouse("唐映雪", "罗湖区", "翠竹舒适两居", "两室一厅", 3650, 54, "翠竹站", 8));
+    var encoder = new BCryptPasswordEncoder();
+    for (int i = 0; i < samples.size(); i++) {
+      var sample = samples.get(i);
+      if (db.count("SELECT COUNT(*) FROM t_dictionary WHERE category='REGION' AND label=?", sample.district()) == 0)
+        db.update("INSERT INTO t_dictionary(category,label) VALUES ('REGION',?)", sample.district());
+      long owner = db.insert(
+          "INSERT INTO t_user(account,password_hash,recovery_hash,name,role) VALUES (?,?,?,?,'LANDLORD')",
+          "demo-landlord-" + (i + 1), encoder.encode(password),
+          encoder.encode(UUID.randomUUID().toString()), sample.owner());
+      db.update(
+          "INSERT INTO t_house(title,city,region,address,rent,area,layout,facilities,description,image,"
+              + "owner_id,owner_name,owner_phone,status,reviewer_id,reviewed_at,review_note,floor_info,"
+              + "orientation,decoration,lease_term,payment_method,transport,available_from)"
+              + " VALUES (?,'深圳',?,?,?,?,?,?,?,?,?,?,?,'PUBLISHED',?,CURRENT_TIMESTAMP,?,?,?,?,?,?,?,?)",
+          sample.title(), sample.district(), "深圳市" + sample.district() + sample.station() + "附近（示例地址）",
+          sample.rent(), sample.area(), sample.layout(), "空调 / 洗衣机 / 热水器 / 宽带 / 独立卫浴",
+          "提供基础家具与学习空间，可比较租金、面积与通勤条件。此房源、姓名和地址为示例信息，配图仅供参考。",
+          "/images/home-" + sample.photo() + ".jpg", owner, sample.owner(), "13800138000", admin,
+          "示例房源已标注", (i + 3) + "/18层", i % 2 == 0 ? "南" : "东南", "标准装修",
+          "半年起租", "押一付一", "深圳地铁" + sample.station() + "附近（示例位置）", LocalDate.now());
+    }
+    db.audit(admin, "SHENZHEN_SAMPLE_INIT", "SYSTEM", 1, "新增6个示例房东及6套深圳房源");
   }
 
   private void migrateColumns() throws Exception {

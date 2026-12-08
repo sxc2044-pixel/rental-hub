@@ -114,9 +114,9 @@ class PerformanceTest {
     result.put("concurrentMaxMs", Collections.max(concurrent));
     result.put("batchElapsedMs", elapsed);
     result.put("passedAllResponses", true);
-    Files.createDirectories(Path.of("docs/evidence"));
+    Files.createDirectories(Path.of("target/evidence"));
     mapper
         .writerWithDefaultPrettyPrinter()
-        .writeValue(Path.of("docs/evidence/performance.json").toFile(), result);
+        .writeValue(Path.of("target/evidence/performance.json").toFile(), result);
   }
 }

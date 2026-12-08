@@ -27,7 +27,7 @@ public class AdminController {
         : db.list("SELECT * FROM t_house WHERE status=? ORDER BY id DESC LIMIT 1000", status);
   }
 
-  private Object[] houseFields(Map<String, Object> d) {
+  private Object[] houseFields(Map<String, Object> d, String defaultCity) {
     String region = text(d, "region", 1, 40), layout = text(d, "layout", 1, 40);
     require(
         db.count("SELECT COUNT(*) FROM t_dictionary WHERE category='REGION' AND label=?", region)
@@ -45,6 +45,7 @@ public class AdminController {
         "请选择房源插图或已上传的图片");
     return new Object[] {
       text(d, "title", 2, 100),
+      city(d.containsKey("city") ? text(d, "city", 1, 12) : defaultCity),
       region,
       text(d, "address", 2, 160),
       decimal(d, "rent", new BigDecimal("999999.99")),
@@ -85,9 +86,9 @@ public class AdminController {
     long id =
         db.insert(
             "INSERT INTO"
-                + " t_house(title,region,address,rent,area,layout,facilities,description,image,owner_name,owner_phone,floor_info,orientation,decoration,lease_term,payment_method,transport,available_from)"
-                + " VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
-            houseFields(d));
+                + " t_house(title,city,region,address,rent,area,layout,facilities,description,image,owner_name,owner_phone,floor_info,orientation,decoration,lease_term,payment_method,transport,available_from)"
+                + " VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+            houseFields(d, "广州"));
     db.audit(WebConfig.uid(s), "HOUSE_CREATE", "HOUSE", id, "代理录入，等待审核");
     return Map.of("id", id, "message", "房源已保存，等待审核");
   }
@@ -96,12 +97,12 @@ public class AdminController {
   @Transactional
   public Map<String, Object> editHouse(
       @PathVariable long id, @RequestBody Map<String, Object> d, HttpSession s) {
-    db.one("SELECT id FROM t_house WHERE id=? AND status<>'DELETED' FOR UPDATE", id);
-    var args = new ArrayList<>(Arrays.asList(houseFields(d)));
+    var old = db.one("SELECT city FROM t_house WHERE id=? AND status<>'DELETED' FOR UPDATE", id);
+    var args = new ArrayList<>(Arrays.asList(houseFields(d, old.get("city").toString())));
     args.add(id);
     db.update(
         "UPDATE t_house SET"
-            + " title=?,region=?,address=?,rent=?,area=?,layout=?,facilities=?,description=?,image=?,owner_name=?,owner_phone=?,floor_info=?,orientation=?,decoration=?,lease_term=?,payment_method=?,transport=?,available_from=?,status='PENDING',reviewer_id=NULL,reviewed_at=NULL,review_note=NULL"
+            + " title=?,city=?,region=?,address=?,rent=?,area=?,layout=?,facilities=?,description=?,image=?,owner_name=?,owner_phone=?,floor_info=?,orientation=?,decoration=?,lease_term=?,payment_method=?,transport=?,available_from=?,status='PENDING',reviewer_id=NULL,reviewed_at=NULL,review_note=NULL"
             + " WHERE id=?",
         args.toArray());
     db.audit(WebConfig.uid(s), "HOUSE_EDIT", "HOUSE", id, "房源变更后重新审核");

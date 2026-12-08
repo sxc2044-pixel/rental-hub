@@ -9,6 +9,12 @@ import org.springframework.web.server.ResponseStatusException;
 public final class Rules {
   private Rules() {}
 
+  static String city(String value) {
+    String normalized = value == null ? "" : value.strip();
+    require("广州".equals(normalized) || "深圳".equals(normalized), "请选择广州或深圳");
+    return normalized;
+  }
+
   public static void require(boolean ok, String message) {
     if (!ok) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, message);
   }
